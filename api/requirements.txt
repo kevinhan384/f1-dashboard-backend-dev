@@ -1,0 +1,8 @@
+django 
+djangorestframework 
+django-allauth 
+django-redis 
+fastf1 
+redis 
+psycopg2-binary
+django-cors-headers
