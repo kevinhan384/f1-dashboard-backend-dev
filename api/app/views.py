@@ -9,25 +9,12 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
-from .models import UserSelection
-from .serializers import UserSelectionSerializer
+from .services import record_comparison, get_popular_comparisons
 
 # Enable FastF1 Cache
 fastf1.Cache.enable_cache("app/cache")
 
 # Create your views here.
-class UserSelectionListView(APIView):
-    """
-    Returns the history of race selections for the logged-in user.
-    """
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        # Filter to only show the CURRENT user's history
-        user_selections = UserSelection.objects.filter(user=request.user).order_by('-created_at')
-        serializer = UserSelectionSerializer(user_selections, many=True)
-        return Response(serializer.data)
-
 class RaceScheduleView(APIView):
     """
     Get race names for a specific year.
@@ -83,6 +70,9 @@ class LapPositionView(APIView):
                 'colorDriver2': plotting.get_driver_color(driver2, session=session)
             }
 
+
+            record_comparison(driver1, driver2)
+
             return Response(data, status=status.HTTP_200_OK)
         except Exception as err:
             return Response(str(err), status=status.HTTP_400_BAD_REQUEST)
@@ -113,15 +103,6 @@ class TelemetryComparisonView(APIView):
             combined_clean = combined.astype(object).where(pd.notnull(combined), None)
             records = combined_clean.to_dict(orient='records')
 
-            # # 3. SAVE SELECTION (Modified for your Model)
-            # UserSelection.objects.create(
-            #     user=request.user,
-            #     year=year,
-            #     race=racename,
-            #     driver_1=driver1,
-            #     driver_2=driver2
-            # )
-
             data = {
                 'tel': records,
                 'colorDriver1': plotting.get_driver_color(driver1, session=session),
@@ -132,3 +113,14 @@ class TelemetryComparisonView(APIView):
 
         except Exception as err:
             return Response({"error": str(err)}, status=status.HTTP_400_BAD_REQUEST)
+        
+class PopularComparisonsView(APIView):
+    """
+    Get the most popular driver comparisons.
+    """
+    def get(self, request):
+        try:
+            popular_comparisons = get_popular_comparisons(limit=5)
+            return Response(popular_comparisons, status=status.HTTP_200_OK)
+        except Exception as err:
+            return Response(str(err), status=status.HTTP_400_BAD_REQUEST)

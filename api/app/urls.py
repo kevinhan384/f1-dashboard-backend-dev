@@ -1,10 +1,10 @@
 from django.urls import path
 from .views import (
-    UserSelectionListView, 
     RaceScheduleView, 
     DriverListView, 
     LapPositionView, 
-    TelemetryComparisonView
+    TelemetryComparisonView,
+    PopularComparisonsView
 )
 
 urlpatterns = [
@@ -13,4 +13,5 @@ urlpatterns = [
     path('drivers/<int:year>/<str:racename>/', DriverListView.as_view(), name='driver-list'),
     path('laps/<int:year>/<str:racename>/<str:driver1>/<str:driver2>/', LapPositionView.as_view(), name='lap-comparison'),
     path('telemetry/<int:year>/<str:racename>/<str:driver1>/<str:driver2>/<int:lap>/', TelemetryComparisonView.as_view(), name='tel-comparison'),
+    path('popular/', PopularComparisonsView.as_view(), name='popular-comparisons'),
 ]
