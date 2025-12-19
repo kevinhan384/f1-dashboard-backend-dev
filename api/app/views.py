@@ -118,9 +118,13 @@ class PopularComparisonsView(APIView):
     """
     Get the most popular driver comparisons.
     """
+    permission_classes = [IsAuthenticated]
+
     def get(self, request):
         try:
             popular_comparisons = get_popular_comparisons(limit=5)
             return Response(popular_comparisons, status=status.HTTP_200_OK)
         except Exception as err:
+            import traceback
+            traceback.print_exc()
             return Response(str(err), status=status.HTTP_400_BAD_REQUEST)
