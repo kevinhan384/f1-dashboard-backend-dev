@@ -6,3 +6,7 @@ fastf1
 redis 
 psycopg2-binary
 django-cors-headers
+gunicorn
+psycopg2-binary
+dj-database-url
+whitenoise

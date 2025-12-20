@@ -12,7 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from .services import record_comparison, get_popular_comparisons
 
 # Enable FastF1 Cache
-fastf1.Cache.enable_cache("app/cache")
+# fastf1.Cache.enable_cache("app/cache")
 
 # Create your views here.
 class RaceScheduleView(APIView):
